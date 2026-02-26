@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Inventario QF 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap');
+  :root{--navy:#0a1628;--blue:#1a3a6b;--blue-mid:#1e4d9b;--blue-light:#2563eb;--blue-glow:#3b82f6;--yellow:#f5c400;--yellow-light:#fde047;--white:#f0f6ff;--gray:#8ba3c7;--danger:#ef4444;--success:#22c55e}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Barlow',sans-serif;background:var(--navy);color:var(--white);min-height:100vh}
+  header{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 60%,var(--blue-mid) 100%);border-bottom:3px solid var(--yellow);padding:0 16px;position:sticky;top:0;z-index:100;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+  .header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 0;gap:12px;flex-wrap:wrap}
+  .logo-area{display:flex;align-items:center;gap:12px}
+  .logo-icon{width:44px;height:44px;background:var(--yellow);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .logo-text h1{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--white);letter-spacing:.5px;line-height:1.1}
+  .logo-text span{font-size:11px;color:var(--yellow);font-weight:600;letter-spacing:2px;text-transform:uppercase}
+  .header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+  .btn-yellow{background:var(--yellow);color:var(--navy)}.btn-yellow:hover{background:var(--yellow-light);transform:translateY(-1px)}
+  .btn-outline{background:transparent;border:2px solid var(--blue-glow);color:var(--blue-glow)}.btn-outline:hover{background:var(--blue-glow);color:#fff}
+  .btn-sm{padding:6px 12px;font-size:12px}
+  .btn-danger-outline{background:transparent;border:2px solid var(--danger);color:var(--danger);font-size:12px;padding:6px 10px}.btn-danger-outline:hover{background:var(--danger);color:#fff}
+  .search-bar{background:var(--blue);padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .search-inner{max-width:1200px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .search-input-wrap{flex:1;min-width:200px;position:relative}
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:16px}
+  .search-input{width:100%;background:var(--navy);border:2px solid rgba(255,255,255,.1);border-radius:8px;color:var(--white);padding:10px 12px 10px 38px;font-family:'Barlow',sans-serif;font-size:14px;transition:border-color .2s}
+  .search-input:focus{outline:none;border-color:var(--yellow)}.search-input::placeholder{color:var(--gray)}
+  .filter-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .filter-btn{padding:5px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,.15);background:transparent;color:var(--gray);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+  .filter-btn.active,.filter-btn:hover{border-color:var(--yellow);color:var(--yellow);background:rgba(245,196,0,.1)}
+  .tabs-wrap{background:var(--blue);overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.08);scrollbar-width:thin;scrollbar-color:var(--yellow) transparent}
+  .tabs{display:flex;max-width:1200px;margin:0 auto;padding:0 16px;gap:2px}
+  .tab{flex-shrink:0;padding:12px 16px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--gray);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;text-transform:uppercase}
+  .tab:hover{color:var(--white);border-bottom-color:rgba(245,196,0,.4)}.tab.active{color:var(--yellow);border-bottom-color:var(--yellow)}
+  main{max-width:1200px;margin:0 auto;padding:20px 16px}
+  .stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:20px}
+  .stat-card{background:var(--blue);border-radius:10px;padding:14px;border:1px solid rgba(255,255,255,.08);text-align:center}
+  .stat-value{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--yellow);line-height:1}
+  .stat-label{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+  .panel{background:var(--blue);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+  .panel-header{background:rgba(0,0,0,.25);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .panel-title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:var(--yellow);letter-spacing:1px;text-transform:uppercase}
+  .panel-subtitle{font-size:12px;color:var(--gray);margin-top:2px}
+  .add-form{padding:14px 16px;background:rgba(0,0,0,.15);border-bottom:1px solid rgba(255,255,255,.06);display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  .form-group{display:flex;flex-direction:column;gap:4px}
+  .form-group label{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px}
+  .form-input{background:var(--navy);border:1.5px solid rgba(255,255,255,.12);border-radius:6px;color:var(--white);padding:8px 10px;font-family:'Barlow',sans-serif;font-size:13px;transition:border-color .2s}
+  .form-input:focus{outline:none;border-color:var(--yellow)}
+  .fi-name{width:220px}.fi-qty{width:80px}.fi-unit{width:110px}.fi-comment{width:160px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{background:rgba(0,0,0,.3);padding:10px 12px;text-align:left;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--yellow);white-space:nowrap;border-bottom:2px solid rgba(245,196,0,.3)}
+  tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s}
+  tbody tr:hover{background:rgba(255,255,255,.04)}
+  tbody tr.zero-qty{opacity:.55}
+  tbody td{padding:9px 12px;vertical-align:middle}
+  .item-name{font-weight:500;color:var(--white)}.item-unit{color:var(--gray);font-size:12px}.item-comment{color:var(--gray);font-size:11px;font-style:italic;max-width:160px}
+  .qty-control{display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .qty-btn{width:28px;height:28px;border-radius:6px;border:none;cursor:pointer;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+  .qty-btn.minus{background:rgba(239,68,68,.15);color:#f87171;border:1.5px solid rgba(239,68,68,.3)}.qty-btn.minus:hover{background:rgba(239,68,68,.3)}
+  .qty-btn.plus{background:rgba(34,197,94,.15);color:#4ade80;border:1.5px solid rgba(34,197,94,.3)}.qty-btn.plus:hover{background:rgba(34,197,94,.3)}
+  .qty-display{min-width:46px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--white);background:transparent;border:1.5px solid rgba(255,255,255,.12);border-radius:6px;padding:3px 6px;cursor:pointer}
+  .qty-display:focus{outline:none;border-color:var(--yellow);background:rgba(245,196,0,.08)}
+  .del-btn{background:none;border:none;color:rgba(239,68,68,.4);cursor:pointer;font-size:14px;padding:4px 6px;border-radius:4px;transition:all .15s}
+  .del-btn:hover{background:rgba(239,68,68,.15);color:#f87171}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--gray)}
+  .empty-state .icon{font-size:40px;margin-bottom:10px}
+  .toast-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+  .toast{background:var(--blue-mid);border-left:4px solid var(--yellow);border-radius:8px;padding:12px 16px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slideIn .3s ease,fadeOut .4s 2.2s ease forwards;max-width:280px}
+  .toast.success{border-left-color:var(--success)}.toast.danger{border-left-color:var(--danger)}
+  @keyframes slideIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+  @keyframes fadeOut{from{opacity:1}to{opacity:0}}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{background:var(--blue);border-radius:16px;padding:24px;width:100%;max-width:380px;border:2px solid var(--yellow);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .modal h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;color:var(--yellow);margin-bottom:12px}
+  .modal p{font-size:14px;color:var(--gray);margin-bottom:20px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end}
+  .save-indicator{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--gray)}
+  .save-dot{width:7px;height:7px;border-radius:50%;background:var(--success)}
+  .save-dot.saving{background:var(--yellow);animation:pulse .8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .hidden{display:none!important}
+
+  /* SAVE BAR */
+  .save-bar{position:fixed;bottom:0;left:0;right:0;z-index:500;background:linear-gradient(135deg,#0d2040,#1a3a6b);border-top:3px solid var(--yellow);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -6px 32px rgba(0,0,0,.5);transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);flex-wrap:wrap}
+  .save-bar.visible{transform:translateY(0)}
+  .save-bar-left{display:flex;align-items:center;gap:10px}
+  .pending-dot{width:10px;height:10px;border-radius:50%;background:var(--yellow);animation:pulse .9s infinite;flex-shrink:0}
+  .save-bar-msg{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;color:var(--white);letter-spacing:.5px}
+  .save-bar-sub{font-size:11px;color:var(--gray);margin-top:1px}
+  .save-bar-right{display:flex;gap:8px;align-items:center}
+  .btn-save-main{background:var(--yellow);color:var(--navy);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;padding:11px 28px;border-radius:10px;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+  .btn-save-main:hover{background:var(--yellow-light);transform:translateY(-2px);box-shadow:0 6px 20px rgba(245,196,0,.4)}
+  .btn-save-main:active{transform:translateY(0)}
+  .btn-save-main.saving-anim{animation:savePulse .6s ease}
+  @keyframes savePulse{0%{transform:scale(1)}50%{transform:scale(.95)}100%{transform:scale(1)}}
+  .btn-discard{background:transparent;border:2px solid rgba(255,255,255,.2);color:var(--gray);font-size:12px;padding:9px 16px;border-radius:8px;cursor:pointer;font-family:'Barlow',sans-serif;font-weight:600;transition:all .15s}
+  .btn-discard:hover{border-color:var(--danger);color:var(--danger)}
+
+  /* SAVED FLASH */
+  .saved-flash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:rgba(10,22,40,.95);border:2px solid var(--success);border-radius:20px;padding:28px 40px;text-align:center;z-index:600;pointer-events:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+  .saved-flash.show{transform:translate(-50%,-50%) scale(1)}
+  .saved-flash.hide{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  .saved-flash .check{font-size:48px;display:block;margin-bottom:8px}
+  .saved-flash p{font-family:'Barlow Condensed',sans-serif;font-size:20px;color:var(--success);font-weight:700;letter-spacing:1px}
+  .saved-flash small{font-size:12px;color:var(--gray)}
+
+  @media(max-width:600px){.fi-name{width:100%}.add-form{flex-direction:column}.form-group{width:100%}.form-input{width:100%!important}.header-actions{width:100%;justify-content:flex-end}.stat-value{font-size:22px}.save-bar{padding:10px 14px}.btn-save-main{padding:10px 20px;font-size:14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-icon">🧪</div>
+      <div class="logo-text">
+        <h1>Inventario QF 2026</h1>
+        <span>Química Forense · Enero 2026</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="save-indicator">
+        <div class="save-dot" id="saveDot"></div>
+        <span id="saveText">Guardado ✓</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="exportExcel()">⬇ Exportar Excel</button>
+      <button class="btn btn-danger-outline" onclick="confirmReset()">↺ Resetear</button>
+    </div>
+  </div>
+</header>
+
+<div class="search-bar">
+  <div class="search-inner">
+    <div class="search-input-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Buscar en todas las salas..." oninput="handleSearch()">
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">Todos</button>
+      <button class="filter-btn" onclick="setFilter('zero',this)">Sin stock</button>
+      <button class="filter-btn" onclick="setFilter('low',this)">Bajo (≤3)</button>
+      <button class="filter-btn" onclick="setFilter('ok',this)">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+
+<main>
+  <div class="stats-bar" id="statsBar"></div>
+  <div id="tableContainer"></div>
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="modal-bg hidden" id="modalReset">
+  <div class="modal">
+    <h3>⚠ Resetear Inventario</h3>
+    <p>¿Seguro que deseas restaurar el inventario original? Se perderán todos los cambios.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="document.getElementById('modalReset').classList.add('hidden')">Cancelar</button>
+      <button class="btn btn-yellow" onclick="doReset()">Sí, restaurar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE BAR -->
+<div class="save-bar" id="saveBar">
+  <div class="save-bar-left">
+    <div class="pending-dot"></div>
+    <div>
+      <div class="save-bar-msg">⚠ Tienes cambios sin guardar</div>
+      <div class="save-bar-sub" id="pendingCount">0 cambios pendientes</div>
+    </div>
+  </div>
+  <div class="save-bar-right">
+    <button class="btn-discard" onclick="discardChanges()">Descartar</button>
+    <button class="btn-save-main" id="btnSaveMain" onclick="commitSave()">
+      <span>💾</span> GUARDAR CAMBIOS
+    </button>
+  </div>
+</div>
+
+<!-- SAVED FLASH -->
+<div class="saved-flash" id="savedFlash">
+  <span class="check">✅</span>
+  <p>¡CAMBIOS GUARDADOS!</p>
+  <small id="savedTimestamp"></small>
+</div>
+
+<script>
+const INITIAL_DATA={"Oficina":[{"name":"algodón hidrófilo (1 kg)","qty":0,"unit":"bolsa","comment":""},{"name":"bolsas autosellables 15x22 (uni.)","qty":0,"unit":"unidades","comment":""},{"name":"bolsas autosellables 24x35 (200 u)","qty":0,"unit":"bolsas","comment":""},{"name":"bolsas autosellables 35x45 (100 u)","qty":0,"unit":"bolsas","comment":""},{"name":"bolsas autosellables 35x45 (200 u)","qty":0,"unit":"bolsas","comment":""},{"name":"cajas varitas de algodón (200 u)","qty":0,"unit":"caja plás.","comment":""},{"name":"cooler","qty":0,"unit":"","comment":""},{"name":"Cubrecalzado","qty":50,"unit":"unidades","comment":""},{"name":"Protector solar","qty":2,"unit":"Botella 1L","comment":""},{"name":"dispensador de toalla de papel","qty":0,"unit":"","comment":""},{"name":"filtro multigas","qty":0,"unit":"bolsa","comment":""},{"name":"filtro P100","qty":0,"unit":"bolsa","comment":""},{"name":"gafas de seguridad","qty":0,"unit":"bolsa","comment":""},{"name":"guantes nitrilo talla L","qty":0,"unit":"cajas","comment":""},{"name":"guantes nitrilo talla S","qty":0,"unit":"cajas","comment":""},{"name":"guantes nitrilo talla XL","qty":0,"unit":"cajas","comment":""},{"name":"manguillas plásticas (100 u)","qty":0,"unit":"bolsa","comment":""},{"name":"mascarilla blanca con elástico","qty":0,"unit":"cajas","comment":""},{"name":"mascarilla N95 (20 u)","qty":0,"unit":"cajas","comment":""},{"name":"mascarillas fullface (1 pieza)","qty":0,"unit":"caja","comment":""},{"name":"papel fotográfico","qty":0,"unit":"rollo","comment":""},{"name":"paquete de cofia (100 u)","qty":0,"unit":"cajas","comment":""},{"name":"pliegos de papel filtro","qty":0,"unit":"","comment":""},{"name":"sabanillas (2 c/u)","qty":0,"unit":"bolsa","comment":""},{"name":"sobres de papel craft grandes","qty":0,"unit":"","comment":""},{"name":"sobres de papel craft mediano","qty":0,"unit":"","comment":""},{"name":"tarro","qty":0,"unit":"","comment":""},{"name":"toalla papel (2 c/u)","qty":0,"unit":"bolsa","comment":""},{"name":"tubos de polipropileno 10 mL (RRDD)","qty":0,"unit":"caja","comment":""},{"name":"Tyvek S","qty":0,"unit":"Unidades","comment":""},{"name":"Tyvek M","qty":10,"unit":"Unidades","comment":""},{"name":"Tyvek L","qty":16,"unit":"Unidades","comment":""},{"name":"Tyvek XL","qty":6,"unit":"Unidades","comment":""},{"name":"Tubos falcon 50mL","qty":21,"unit":"Unidades","comment":""}],"Sala 1 Insumos":[{"name":"Aceite bomba AVF 1QT Agilent","qty":2,"unit":"u","comment":""},{"name":"Bandejas de pesado (~200 u)","qty":3,"unit":"cajas","comment":""},{"name":"Bisturí (100 u)","qty":60,"unit":"cajas","comment":""},{"name":"Bloque térmico 12 tubos 5 mL","qty":4,"unit":"u","comment":""},{"name":"Bloque térmico 8 tubos 50 mL","qty":4,"unit":"u","comment":""},{"name":"Botellas plásticas 100 mL c/dosificador","qty":16,"unit":"u","comment":""},{"name":"Botellas plásticas 100 mL PE","qty":34,"unit":"u","comment":""},{"name":"Botellas plásticas 125 mL","qty":12,"unit":"u","comment":""},{"name":"Botellas plásticas 250 mL c/tapa","qty":25,"unit":"u","comment":""},{"name":"Botellas PP 500 mL c/tapa","qty":26,"unit":"u","comment":""},{"name":"Chupones color rojo ~100 u","qty":1,"unit":"bolsas","comment":""},{"name":"Cinta scotch","qty":1,"unit":"u","comment":""},{"name":"Cinta scotch con caja","qty":10,"unit":"u","comment":""},{"name":"Cronómetro VWR","qty":1,"unit":"u","comment":""},{"name":"Dispensador 1-10 mL Brand","qty":9,"unit":"u","comment":""},{"name":"Dispensador 1-10 mL Dragon Lab","qty":12,"unit":"u","comment":""},{"name":"Dispensador 1-10 mL Kartell","qty":2,"unit":"u","comment":""},{"name":"Dispensador 2.5-5 mL Dragon Lab","qty":1,"unit":"u","comment":""},{"name":"Dispensador HF Brand 1-10 mL","qty":1,"unit":"u","comment":""},{"name":"Dispensador orgánico 1-10 mL Brand","qty":1,"unit":"u","comment":""},{"name":"Filtro 0.22 um Microlab (100 u)","qty":2,"unit":"cajas","comment":""},{"name":"Filtro 0.22um 25 mm Thermo (100 u)","qty":1,"unit":"bolsas","comment":""},{"name":"Filtro 0.45 um 25 mm anaranjada CNW","qty":6,"unit":"frascos","comment":""},{"name":"Filtro 0.45 um 30 mm esterilizadas","qty":2,"unit":"bolsas","comment":""},{"name":"Filtro 0.45 um azul Whatman (500 u)","qty":3,"unit":"cajas","comment":""},{"name":"Filtro de aceite 3/8 hilo macho Agilent","qty":2,"unit":"u","comment":""},{"name":"Filtro PTFE 0.22 um 25 mm MN Macherey","qty":3,"unit":"cajas","comment":""},{"name":"Filtros Uniflo 0.46 um Whatman (200 u)","qty":1,"unit":"bolsa","comment":""},{"name":"Frascos 100 mL tapa roja","qty":42,"unit":"u","comment":""},{"name":"Frascos tapa negra 150 mL","qty":14,"unit":"u","comment":""},{"name":"Frascos tapa café 200 mL","qty":21,"unit":"u","comment":""},{"name":"Gotarios con tapa punta pequeños (300 u)","qty":1,"unit":"bolsa","comment":""},{"name":"Inserto 150 uL Flat Winkler","qty":3,"unit":"cajas","comment":""},{"name":"Inserto 150 uL Agilent","qty":7,"unit":"cajas","comment":""},{"name":"Inserto 200 uL Macherey-Nagel","qty":5,"unit":"bolsas","comment":""},{"name":"Inserto 250 uL Flat CRS (100 u)","qty":11,"unit":"cajas","comment":""},{"name":"Inserto 250 uL genérico (100 u)","qty":5,"unit":"bolsas","comment":""},{"name":"Inserto 250 uL Wide vial CRS (100 u)","qty":8,"unit":"cajas","comment":""},{"name":"Inserto 300 uL Macherey-Nagel","qty":3,"unit":"bolsas","comment":""},{"name":"Inserto 300 uL Plastic Spring Waters (100 u)","qty":5,"unit":"cajas","comment":""},{"name":"Inserto base cónica 6x31 mm SDZ","qty":7,"unit":"caja","comment":""},{"name":"Inserto base plana 6x31 mm SDZ","qty":1,"unit":"caja","comment":""},{"name":"Jeringa 1 mL Nipro (100 u)","qty":1,"unit":"caja","comment":""},{"name":"Jeringa 5 mL Nipro (100 u)","qty":3,"unit":"cajas","comment":""},{"name":"Micropipeta Corning 20-200 uL","qty":1,"unit":"u","comment":""},{"name":"Micropipeta DLAB 100-1000 uL","qty":5,"unit":"u","comment":""},{"name":"Micropipeta DLAB 20-200 uL","qty":6,"unit":"u","comment":""},{"name":"Micropipeta Gilson 10-100 uL","qty":1,"unit":"u","comment":""},{"name":"Micropipeta Nichiryo 1000-5000 uL","qty":4,"unit":"u","comment":""},{"name":"Microtubos 1.7 mL Asygen (500 u)","qty":2,"unit":"cajas","comment":""},{"name":"Orbo 20/40 Supelco (50 u)","qty":5,"unit":"cajas","comment":""},{"name":"Papel filtro 1 11cm","qty":2,"unit":"cajas","comment":""},{"name":"Papel filtro 1 PS 125 mm","qty":2,"unit":"cajas","comment":""},{"name":"Papel filtro 2 11 mm","qty":2,"unit":"cajas","comment":""},{"name":"Papel filtro 5C 11cm","qty":3,"unit":"cajas","comment":""},{"name":"Pinzas para soporte","qty":4,"unit":"u","comment":""},{"name":"Pipeta Pasteur 230 mm Normax (250 u)","qty":1,"unit":"caja","comment":""},{"name":"Pipetas pasteur 230 mm Hirschmann (250 u)","qty":2,"unit":"cajas","comment":""},{"name":"Pipetas pasteur 230 mm Laborglaser (250 u)","qty":19,"unit":"cajas","comment":""},{"name":"Pipetas plasticas 3 mL (500 u)","qty":4,"unit":"bolsas","comment":""},{"name":"Piscetas 500 mL","qty":9,"unit":"u","comment":""},{"name":"Puntas 10 uL Axygen (1000 u)","qty":3,"unit":"bolsas","comment":""},{"name":"Puntas 10 uL Biologix (1000 u)","qty":2,"unit":"bolsas","comment":""},{"name":"Puntas 100 uL c/filtro (1000 u)","qty":15,"unit":"bolsas","comment":""},{"name":"Puntas 20 uL Rainin (1000 u)","qty":19,"unit":"bolsas","comment":""},{"name":"Puntas 200 uL Biologix (1000 u)","qty":3,"unit":"bolsas","comment":""},{"name":"Puntas 200 uL c/filtro (1000 u)","qty":1,"unit":"bolsas","comment":""},{"name":"Puntas 200 uL Labcon (1000 u)","qty":1,"unit":"bolsa","comment":""},{"name":"Puntas 5 mL Labcon (250 u)","qty":1,"unit":"bolsa","comment":""},{"name":"Rollo Parafilm","qty":3,"unit":"cajas","comment":""},{"name":"Sello aluminio 20 mm Agilent (100 u)","qty":3,"unit":"bolsas","comment":""},{"name":"Sello aluminio 20 mm genérico (100 u)","qty":2,"unit":"bolsas","comment":""},{"name":"Septa blanca 20 mm Agilent (100 u)","qty":3,"unit":"bolsas","comment":""},{"name":"Septa blanca 20 mm genérico (100 u)","qty":2,"unit":"bolsas","comment":""},{"name":"Silica gel 1 kg","qty":2,"unit":"bolsas","comment":""},{"name":"Silicona roja Henkel","qty":4,"unit":"u","comment":""},{"name":"Tapa dorada c/septa azul (100 u)","qty":3,"unit":"bolsas","comment":""},{"name":"Tapa rosca c/septa azul 8mm Weisser (100 u)","qty":4,"unit":"bolsa","comment":""},{"name":"Tapa rosca c/septa azul 8mm Winkler (100 u)","qty":7,"unit":"bolsas","comment":""},{"name":"Tapa sello aluminio 20 mm c/septa blanca (100 u)","qty":2,"unit":"bolsas","comment":""},{"name":"Tapas c/septa roja Weisser (100 u)","qty":30,"unit":"bolsas","comment":""},{"name":"Tapas c/septa roja Winkler (100 u)","qty":18,"unit":"bolsas","comment":""},{"name":"Termómetro alcohol -10 a 110°C","qty":4,"unit":"u","comment":""},{"name":"Termómetro alcohol 0 a 100°C","qty":4,"unit":"u","comment":""},{"name":"Termómetro Hg -10 a 200°C","qty":10,"unit":"u","comment":""},{"name":"Tiras de papel pH","qty":10,"unit":"cajas","comment":""},{"name":"Tórulas largas algodón esterilizadas","qty":6,"unit":"bolsas","comment":""},{"name":"Tórulas largas algodón s/esterilizar","qty":2,"unit":"bolsas","comment":""},{"name":"Tubos centrifuga vidrio 15 cc","qty":2,"unit":"cajas","comment":""},{"name":"Tubos centrifuga 15 mL tapa azul (~50 u)","qty":2,"unit":"bolsas","comment":""},{"name":"Tubos centrifuga 15 mL tapa verde (25 u)","qty":7,"unit":"bolsas","comment":""},{"name":"Tubos ensayo vidrio 16X1.5 mm (50 u)","qty":1,"unit":"caja","comment":""},{"name":"Tubos vidrio 16X100 cm (500 u)","qty":1,"unit":"caja","comment":""},{"name":"Tubos vidrio 16X100 mm Hirschmann","qty":1,"unit":"caja","comment":""},{"name":"Tubos vidrio 5 mL (100 u)","qty":1,"unit":"cajas","comment":""},{"name":"Tubos falcon 5 mL poliestireno c/tapa (125u)","qty":8,"unit":"bolsas","comment":""},{"name":"Tubos micro centrifuga Labcon (500 u)","qty":1,"unit":"bolsa","comment":""},{"name":"Tubos plásticos 5 mL 12X75 mm (500 u)","qty":3,"unit":"bolsas","comment":""},{"name":"Vasos plásticos 100 mL Kartell","qty":13,"unit":"u","comment":""},{"name":"Vasos plásticos 250 mL Kartell","qty":16,"unit":"u","comment":""},{"name":"Vial 1.5 mL Winkler (100 u)","qty":6,"unit":"cajas","comment":""},{"name":"Vial 2 mL Weisser (100 u)","qty":5,"unit":"cajas","comment":""},{"name":"Vial 20 mL Winkler tapa rosca (100 u)","qty":8,"unit":"cajas","comment":""},{"name":"Vial 20 mL CRS tapa crimper (100 u)","qty":5,"unit":"cajas","comment":""},{"name":"Vial 20 mL MN Macherey tapa rosca (100 u)","qty":1,"unit":"caja","comment":""},{"name":"Vial 20 mL Supelco tapa rosca (100 u)","qty":9,"unit":"cajas","comment":""},{"name":"Vial 20 mL Thermo tapa crimper (100 u)","qty":4,"unit":"cajas","comment":""},{"name":"Vial 20 mL Weisser tapa rosca (100 u)","qty":4,"unit":"caja","comment":""},{"name":"Viales 20 mL tapa crimper Agilent (100 u)","qty":4,"unit":"cajas","comment":""},{"name":"Viales 20 mL tapa rosca Agilent (100 u)","qty":4,"unit":"cajas","comment":""}],"Sala 2 R.Orgánicos":[{"name":"2-propanol p.a. 1L Merck gradiente","qty":8,"unit":"u","comment":""},{"name":"2-propanol p.a. 2.5 L Panreac","qty":2,"unit":"u","comment":""},{"name":"2-propanol p.a. 4 L J.T. Baker","qty":1,"unit":"u","comment":""},{"name":"Aceite para bomba Weisser","qty":1,"unit":"u","comment":""},{"name":"Acetato etílico 1L","qty":1,"unit":"u","comment":""},{"name":"Acetato etílico HPLC 4L","qty":1,"unit":"u","comment":""},{"name":"Acetona 1L Winkler","qty":2,"unit":"u","comment":""},{"name":"Acetona 4 L Macron","qty":1,"unit":"u","comment":""},{"name":"Acetonitrilo 4L J.T Baker","qty":1,"unit":"u","comment":""},{"name":"Acetonitrilo 4L Supelco","qty":9,"unit":"u","comment":""},{"name":"Acetonitrilo 4L Tedia","qty":1,"unit":"u","comment":""},{"name":"Ácido sulfanílico","qty":2,"unit":"u","comment":""},{"name":"Agua oxigenada 30%","qty":1,"unit":"u","comment":""},{"name":"Alcohol 70° 500 cc c/atomizador","qty":6,"unit":"u","comment":""},{"name":"Alcohol etílico 95° 1L","qty":40,"unit":"u","comment":""},{"name":"Alcohol metílico 1L","qty":26,"unit":"u","comment":""},{"name":"Anhídrido acético 1 L","qty":1,"unit":"u","comment":""},{"name":"Ciclohexano 2.5 L Merck","qty":1,"unit":"u","comment":""},{"name":"Cloroformo 4 L","qty":9,"unit":"u","comment":""},{"name":"Cloruro de metileno 4L J.T. Baker","qty":1,"unit":"u","comment":""},{"name":"Diclorometano 2.5 L p.a","qty":3,"unit":"u","comment":""},{"name":"Diclorometano 2.5 L Panreac","qty":1,"unit":"u","comment":""},{"name":"Dietileter 2.5 L","qty":1,"unit":"u","comment":""},{"name":"Dioxano 1L","qty":1,"unit":"u","comment":""},{"name":"Etanol 2.5 L Merck","qty":10,"unit":"u","comment":""},{"name":"Etanol 2.5 L Panreac","qty":2,"unit":"u","comment":""},{"name":"Etanol absoluto J.T Baker 2.5 L","qty":4,"unit":"u","comment":""},{"name":"Etanol absoluto J.T Baker 4 L","qty":1,"unit":"u","comment":""},{"name":"Eter de petróleo 4 L","qty":1,"unit":"u","comment":""},{"name":"Glicerina 1L","qty":3,"unit":"u","comment":""},{"name":"Metanol HPLC 2.5 L Supelco","qty":1,"unit":"u","comment":""},{"name":"Metanol HPLC 4 L J.T Baker","qty":11,"unit":"u","comment":""},{"name":"Metanol HPLC 4 L Supelco","qty":4,"unit":"u","comment":""},{"name":"Metanol p.a. 1 L J.T. Baker","qty":2,"unit":"u","comment":""},{"name":"n-heptano 4L","qty":1,"unit":"u","comment":""},{"name":"n-hexano 1 L LC","qty":5,"unit":"u","comment":""},{"name":"n-hexano 4 L HPLC Supelco","qty":1,"unit":"u","comment":""},{"name":"n-hexano HPLC 4L J.T Baker","qty":1,"unit":"u","comment":""},{"name":"n-hexano HPLC 4L Tedia","qty":1,"unit":"u","comment":""},{"name":"Nitrobenceno 2.5 L","qty":2,"unit":"u","comment":""},{"name":"Piridina 500 mL","qty":1,"unit":"u","comment":""},{"name":"Tetracloruro de carbono 2.5 L Merck","qty":1,"unit":"u","comment":""},{"name":"Tolueno 2.5 L","qty":1,"unit":"u","comment":""},{"name":"Tolueno 4L","qty":4,"unit":"u","comment":""}],"Sala 3 Vidrio/Inorgánicos":[{"name":"1-naftol 1L","qty":1,"unit":"u","comment":""},{"name":"Ác. nítrico 65% 2.5 L Supelco","qty":1,"unit":"u","comment":""},{"name":"Ác. Acético glacial 2.5 L Fisher","qty":1,"unit":"u","comment":""},{"name":"Ác. Acético glacial 2.5 L Panreal","qty":1,"unit":"u","comment":""},{"name":"Ác. Clorhídrico 2.5 L J.T. Baker","qty":1,"unit":"u","comment":""},{"name":"Ác. Fluorhídrico 2.5 L Supelco","qty":5,"unit":"u","comment":""},{"name":"Ác. Fosforico 85% 1.8 Lb","qty":2,"unit":"botella","comment":""},{"name":"Ác. Fosforico 85% 2.5 L Panreac","qty":1,"unit":"botella","comment":""},{"name":"Ác. Fosforico 85% 2.5 L Riedel-De-Haen","qty":1,"unit":"botella","comment":""},{"name":"Ác. nítrico 65% 1L Supelco","qty":18,"unit":"u","comment":""},{"name":"Ác. Perclórico 70%","qty":2,"unit":"u","comment":""},{"name":"Ác. Rubeanico 10 g","qty":1,"unit":"u","comment":""},{"name":"Ác. Sulfanílico 100 g Supelco","qty":2,"unit":"u","comment":""},{"name":"Ác. Sulfúrico 1L Quimica Universal","qty":13,"unit":"u","comment":""},{"name":"Ác. Sulfúrico 2.5L J.T. Baker","qty":2,"unit":"u","comment":""},{"name":"Amoniaco 25% Merck 2.5L","qty":1,"unit":"u","comment":""},{"name":"Amoniaco 28-30% Supelco","qty":3,"unit":"u","comment":""},{"name":"Amoniaco 28-30% Winkler 1 L","qty":2,"unit":"u","comment":""},{"name":"Balon fondo redondo 250 mL","qty":1,"unit":"u","comment":""},{"name":"Bromuro de potasio IR 100 g","qty":2,"unit":"u","comment":""},{"name":"Bureta 25 mL","qty":1,"unit":"u","comment":""},{"name":"Cafeína pura","qty":1,"unit":"u","comment":""},{"name":"Cloruro de Estaño 100 g Merck","qty":6,"unit":"u","comment":""},{"name":"Dicromato de potasio 1 Kg Supelco","qty":1,"unit":"u","comment":""},{"name":"Difenilamina 100 g Merck","qty":2,"unit":"u","comment":""},{"name":"EDTA Anedra 1 Kg","qty":4,"unit":"u","comment":""},{"name":"Embudo con salida superior","qty":1,"unit":"u","comment":""},{"name":"Embudo de separación 100 mL","qty":2,"unit":"u","comment":""},{"name":"Embudo de separación 250 mL","qty":2,"unit":"u","comment":""},{"name":"Embudo decantación 50 mL","qty":2,"unit":"u","comment":""},{"name":"Embudo Duran grande 15 cm","qty":1,"unit":"u","comment":""},{"name":"Embudo Duran mediano 8 cm","qty":2,"unit":"u","comment":""},{"name":"Embudo Duran mediano 8 cm vástago corto","qty":5,"unit":"u","comment":""},{"name":"Fenolftaleína","qty":1,"unit":"u","comment":""},{"name":"Fosfato potásico 1 Kg","qty":2,"unit":"u","comment":""},{"name":"Hidróxido de amonio 1 L","qty":2,"unit":"u","comment":""},{"name":"Hidróxido de amonio 2.5 L","qty":3,"unit":"u","comment":""},{"name":"Hidróxido de calcio 500 g Merck","qty":1,"unit":"u","comment":""},{"name":"Hidróxido de potasio 1L","qty":1,"unit":"u","comment":""},{"name":"Llaves de paso vidrio triple","qty":4,"unit":"u","comment":""},{"name":"Matraz aforo 10 mL","qty":49,"unit":"u","comment":""},{"name":"Matraz aforo 100 mL (cajas 2u)","qty":9,"unit":"cajas","comment":""},{"name":"Matraz aforo 250 mL (cajas 2u)","qty":6,"unit":"cajas","comment":""},{"name":"Matraz aforo 250 mL (cajas 6u)","qty":4,"unit":"cajas","comment":""},{"name":"Matraz aforo 50 mL","qty":9,"unit":"u","comment":""},{"name":"Permanganato de potasio 250 g","qty":1,"unit":"u","comment":""},{"name":"Pipetas graduadas 0.125 mL","qty":7,"unit":"u","comment":""},{"name":"Pipetas graduadas 0.2 mL","qty":16,"unit":"u","comment":""},{"name":"Pipetas graduadas 1 mL","qty":99,"unit":"u","comment":""},{"name":"Pipetas graduadas 10 mL","qty":54,"unit":"u","comment":""},{"name":"Pipetas graduadas 2 mL","qty":74,"unit":"u","comment":""},{"name":"Pipetas graduadas 300 mm","qty":10,"unit":"u","comment":""},{"name":"Pipetas graduadas 5 mL","qty":12,"unit":"u","comment":""},{"name":"Pipetas volumétricas 1 mL","qty":5,"unit":"u","comment":""},{"name":"Pipetas volumétricas 10 mL","qty":11,"unit":"u","comment":""},{"name":"Pipetas volumétricas 100 mL","qty":11,"unit":"u","comment":""},{"name":"Pipetas volumétricas 2 mL","qty":9,"unit":"u","comment":""},{"name":"Pipetas volumétricas 25 mL","qty":16,"unit":"u","comment":""},{"name":"Pipetas volumétricas 5 mL","qty":9,"unit":"u","comment":""},{"name":"Pipetas volumétricas 50 mL","qty":8,"unit":"u","comment":""},{"name":"Potasio metálico","qty":1,"unit":"u","comment":""},{"name":"Probeta 100 mL con tapa","qty":2,"unit":"u","comment":""},{"name":"Probeta 25 mL con tapa","qty":2,"unit":"u","comment":""},{"name":"Probeta 50 mL con tapa","qty":2,"unit":"u","comment":""},{"name":"Rotores centrífuga ThermoScientific","qty":1,"unit":"caja","comment":""},{"name":"Silica gel 1 Kg Supelco","qty":1,"unit":"u","comment":""},{"name":"Soxlet","qty":3,"unit":"u","comment":""},{"name":"Test CN","qty":7,"unit":"u","comment":""},{"name":"Tiocianato de potasio 1 Kg Supelco","qty":1,"unit":"u","comment":""},{"name":"Titriplex 1 Kg Supelco","qty":1,"unit":"u","comment":""},{"name":"Trampas esmerilado macho boca 29","qty":2,"unit":"u","comment":""},{"name":"Varillas de agitación","qty":6,"unit":"u","comment":""},{"name":"Vaso precipitado vidrio 100 mL","qty":2,"unit":"u","comment":""},{"name":"Vaso precipitado vidrio 25 mL","qty":1,"unit":"u","comment":""},{"name":"Vaso precipitado vidrio 250 mL","qty":42,"unit":"u","comment":""},{"name":"Vaso precipitado vidrio 50 mL","qty":1,"unit":"u","comment":""},{"name":"Vaso precipitado vidrio 500 mL","qty":1,"unit":"u","comment":""},{"name":"Vaso precipitado vidrio 600 mL","qty":11,"unit":"u","comment":""},{"name":"Vasos vidrio 1000 mL (6u/caja)","qty":4,"unit":"cajas","comment":""},{"name":"Vasos vidrio 250 mL (12u/caja)","qty":4,"unit":"cajas","comment":""},{"name":"Vasos vidrio 500 mL (8u/caja)","qty":2,"unit":"cajas","comment":""},{"name":"Vasos vidrio 600 mL Duran","qty":1,"unit":"caja","comment":""},{"name":"Vasos vidrio 600 mL (6u/caja)","qty":2,"unit":"cajas","comment":""}],"Sala 4 Bioseguridad":[{"name":"Algodón hidrófilo (1 kg)","qty":4,"unit":"bolsa","comment":""},{"name":"Bolsas resellables 35x45","qty":2400,"unit":"unidades","comment":""},{"name":"Bolsas resellables 24x35","qty":1000,"unit":"unidades","comment":""},{"name":"Bolsas resellables 15x22","qty":5400,"unit":"unidades","comment":""},{"name":"Bolsas resellables 12x25","qty":800,"unit":"unidades","comment":""},{"name":"Bolsas resellables 10x16","qty":900,"unit":"unidades","comment":""},{"name":"Bolsas resellables 8x10","qty":2000,"unit":"unidades","comment":""},{"name":"Cajas eliminación cortopunzante","qty":40,"unit":"unidades","comment":""},{"name":"Cajas varitas de algodón (200 u)","qty":0,"unit":"caja plás.","comment":""},{"name":"Cooler","qty":4,"unit":"unidades","comment":""},{"name":"Cubrecalzado","qty":400,"unit":"pares","comment":""},{"name":"Protector solar (1L)","qty":5,"unit":"botellas","comment":""},{"name":"Dispensador de toalla de papel","qty":0,"unit":"","comment":""},{"name":"Máscara full face","qty":2,"unit":"Unidades","comment":""},{"name":"Filtro 6006","qty":19,"unit":"pares","comment":""},{"name":"Filtro 60929S","qty":11,"unit":"pares","comment":""},{"name":"Filtro 60926S","qty":4,"unit":"pares","comment":""},{"name":"Gafas de seguridad","qty":2,"unit":"unidades","comment":""},{"name":"Guantes nitrilo talla S","qty":8,"unit":"cajas 100 u","comment":""},{"name":"Guantes nitrilo talla M","qty":9,"unit":"cajas 100 u","comment":""},{"name":"Guantes nitrilo talla L","qty":8,"unit":"cajas 100 u","comment":""},{"name":"Guantes nitrilo talla XL","qty":20,"unit":"cajas 100 u","comment":""},{"name":"Manguillas plásticas","qty":22,"unit":"pares","comment":""},{"name":"Mascarilla N95 1870","qty":13,"unit":"caja 20u","comment":""},{"name":"Mascarilla N95 8210","qty":14,"unit":"caja 20u","comment":""},{"name":"Mascarilla quirúrgica","qty":22,"unit":"caja 50u","comment":""},{"name":"Paquete de cofia","qty":8,"unit":"paquete 100u","comment":""},{"name":"Pliegos de papel filtro","qty":3,"unit":"paquete","comment":""},{"name":"Sabanillas (2 c/u)","qty":9,"unit":"pares","comment":""},{"name":"Sobres papel kraft 40x80x20","qty":100,"unit":"unidades","comment":""},{"name":"Sobres papel kraft 40x50x20","qty":89,"unit":"unidades","comment":""},{"name":"Sobres papel kraft 25x35x10","qty":264,"unit":"unidades","comment":""},{"name":"Sobre papel bond 19x25","qty":760,"unit":"unidades","comment":""},{"name":"Sobre papel bond 25x35","qty":49,"unit":"unidades","comment":""},{"name":"Tyvek S","qty":0,"unit":"Unidades","comment":""},{"name":"Tyvek M","qty":42,"unit":"Unidades","comment":""},{"name":"Tyvek L","qty":25,"unit":"Unidades","comment":""},{"name":"Tyvek XL","qty":62,"unit":"Unidades","comment":""},{"name":"Tyvek XXL","qty":25,"unit":"Unidades","comment":""},{"name":"Antiparra","qty":2,"unit":"Unidades","comment":""}],"Sala ICP":[{"name":"Tubos polipropileno 6 mL Agilent (200 u)","qty":19,"unit":"bolsas","comment":""},{"name":"STD Sb 1000 mg/L 500 mL Merck","qty":2,"unit":"botella","comment":""},{"name":"STD Sb 1000 mg/L 100 mL Merck (02/2026)","qty":1,"unit":"botella","comment":""},{"name":"STD Sb 1000 mg/L 100 mL Absolute STD","qty":1,"unit":"botella","comment":""},{"name":"STD Pb 1000 mg/L 500 mL Merck","qty":2,"unit":"botella","comment":""},{"name":"STD Pb 1000 mg/L 100 mL Merck","qty":2,"unit":"botella","comment":""},{"name":"STD Hg 10 ppm 100 mL Weisser","qty":1,"unit":"botella","comment":""},{"name":"STD Cu 1000 mg/L 125 mL Inorganic Ventures","qty":1,"unit":"botella","comment":""},{"name":"STD Ba 1000 mg/L 100 mL Merck","qty":4,"unit":"botella","comment":""},{"name":"STD Al 1000 mg/L 100 mL Merck","qty":1,"unit":"botella","comment":""},{"name":"SS Tunning 1 ppb 500 mL Weisser","qty":3,"unit":"botella","comment":""},{"name":"SS STD Calib multielemental 100 mL Weisser","qty":1,"unit":"botella","comment":""},{"name":"SS Nexion setup solution 500 mL Weisser","qty":1,"unit":"botella","comment":""}],"Sala Cromatografía":[{"name":"Electromultiplicador AGILENT","qty":1,"unit":"u","comment":""},{"name":"Aceite bomba de vacío AGILENT","qty":4,"unit":"u","comment":""},{"name":"Cable negro unidad inyección AGILENT","qty":3,"unit":"u","comment":""},{"name":"Calibrador PFTBA 10 g AGILENT","qty":3,"unit":"u","comment":""},{"name":"Column nut fitting AGILENT","qty":10,"unit":"u","comment":""},{"name":"Columna HP-5MS 30 m/0.250 mm/0.25 µm","qty":3,"unit":"u","comment":""},{"name":"Crim 20 mm","qty":2,"unit":"u","comment":""},{"name":"Crimper 11 mm","qty":1,"unit":"u","comment":""},{"name":"Crimper 20 mm","qty":1,"unit":"u","comment":""},{"name":"Dual vespel rig inlet seals 0.8 mm RESTEK","qty":4,"unit":"u","comment":""},{"name":"Estándar de Hidrocarburos","qty":1,"unit":"u","comment":""},{"name":"Fibra SPME AGILENT","qty":15,"unit":"u","comment":""},{"name":"Filamento alta T° cromatógrafo AGILENT","qty":13,"unit":"u","comment":""},{"name":"Filtro aceite 3/8 BSP AGILENT","qty":5,"unit":"u","comment":""},{"name":"Gold plate inlet AGILENT","qty":6,"unit":"u","comment":""},{"name":"Gradillas plásticas viales 2 mL AGILENT","qty":4,"unit":"u","comment":""},{"name":"Headspace jeringa 2.5 mL PALSYSTEM","qty":2,"unit":"u","comment":""},{"name":"Holder microfibra SPME SUPELCO","qty":4,"unit":"u","comment":""},{"name":"Jeringa CTC 10 µL AGILENT","qty":8,"unit":"u","comment":""},{"name":"Jeringa 10 µL cónica AGILENT","qty":10,"unit":"u","comment":""},{"name":"Jeringa 2.5 mL aguja fija AGILENT","qty":6,"unit":"u","comment":""},{"name":"Jeringa CTC 10 µL HAMILTON","qty":5,"unit":"u","comment":""},{"name":"Linner 0.75 mm sin lana","qty":10,"unit":"u","comment":""},{"name":"Linner 4 mm con lana Agilent","qty":5,"unit":"u","comment":""},{"name":"Linner A6 4 mm ID SGE","qty":5,"unit":"u","comment":""},{"name":"Linner con lana","qty":5,"unit":"u","comment":""},{"name":"Linner con lana WEISSER","qty":50,"unit":"u","comment":""},{"name":"Linner vidrio silanizado AGILENT","qty":9,"unit":"u","comment":""},{"name":"Linner ultra inerte AGILENT","qty":3,"unit":"u","comment":""},{"name":"Medidor de flujo ADM","qty":1,"unit":"u","comment":""},{"name":"Micropipeta 1000 µl PLUS-SED","qty":1,"unit":"u","comment":""},{"name":"Micropipeta 10-100 µl SMART","qty":3,"unit":"u","comment":""},{"name":"Micropipeta 2-20 µl GILSON","qty":1,"unit":"u","comment":""},{"name":"Micropipeta 20-200 µl SMART","qty":1,"unit":"u","comment":""},{"name":"Non stick linner o-ring AGILENT","qty":50,"unit":"u","comment":""},{"name":"Sample tray CTC PALSYSTEM","qty":1,"unit":"u","comment":""},{"name":"Septa alta T° 11 mm AGILENT","qty":100,"unit":"u","comment":""},{"name":"Septa alta T° 50u","qty":100,"unit":"u","comment":""},{"name":"Septa BTO 11 mm CRS","qty":650,"unit":"u","comment":""},{"name":"Soportes de columna AGILENT","qty":2,"unit":"u","comment":""},{"name":"Split vent trap AGILENT","qty":1,"unit":"u","comment":""},{"name":"Spot High Density turret AGILENT","qty":3,"unit":"u","comment":""},{"name":"Stainless steel tubing 1/8 In AGILENT","qty":1,"unit":"u","comment":""},{"name":"Tension core GC needle guide AGILENT","qty":4,"unit":"u","comment":""},{"name":"Trampa universal AGILENT","qty":2,"unit":"u","comment":""},{"name":"Tuerca columna capilar GC","qty":6,"unit":"u","comment":""}],"Sala Evidencia":[{"name":"Cloruro de cobalto 100 g","qty":9,"unit":"u","comment":""},{"name":"Cloruro de cobalto 500 g","qty":1,"unit":"u","comment":""},{"name":"Cloruro de estaño 100 g","qty":2,"unit":"u","comment":""},{"name":"Acetato de sodio PA 500 g","qty":2,"unit":"u","comment":""},{"name":"Acetato de sodio Supapur 500 g","qty":1,"unit":"u","comment":""},{"name":"Ácido bórico 1kg","qty":1,"unit":"u","comment":""},{"name":"Ácido cítrico monohidratado 1kg","qty":1,"unit":"u","comment":""},{"name":"Ácido rodisonico 5 g","qty":8,"unit":"u","comment":""},{"name":"Ácido sulfanílico pa 100g","qty":4,"unit":"u","comment":""},{"name":"Bicarbonato de sodio PA 1 kg","qty":4,"unit":"u","comment":""},{"name":"Carbonato de sodio anhídro 1 kg","qty":2,"unit":"u","comment":""},{"name":"Clorato de potasio","qty":1,"unit":"u","comment":""},{"name":"Cloruro de bario × 2H2O 1 kg","qty":1,"unit":"u","comment":""},{"name":"Cloruro de bario × 2H2O 500 g","qty":2,"unit":"u","comment":""},{"name":"Cloruro de hierro (III) hexahidratado 500g","qty":1,"unit":"u","comment":""},{"name":"Cloruro de zinc dihidratado 100g","qty":4,"unit":"u","comment":""},{"name":"Dicromato de potasio","qty":4,"unit":"u","comment":""},{"name":"Di-potasio hidrógeno fosfato anhidro","qty":3,"unit":"u","comment":""},{"name":"Disulfito de sodio pa 1kg","qty":1,"unit":"u","comment":""},{"name":"EDTA 1 kg","qty":2,"unit":"u","comment":""},{"name":"Etilendiamintetracetico","qty":2,"unit":"u","comment":""},{"name":"Fenoftaleína 100g","qty":1,"unit":"u","comment":""},{"name":"Floricil 500 g","qty":1,"unit":"u","comment":""},{"name":"Fosfato monobásico","qty":1,"unit":"u","comment":""},{"name":"Hidrosulfito de sodio 500g","qty":2,"unit":"u","comment":""},{"name":"Hidróxido de potasio 1 kg","qty":2,"unit":"u","comment":""},{"name":"Hidróxido de sodio PA 1 kg","qty":3,"unit":"u","comment":""},{"name":"Hidróxido de sodio Suprapur 1 kg","qty":1,"unit":"u","comment":""},{"name":"Hiposulfito de sodio","qty":1,"unit":"u","comment":""},{"name":"Ioduro de potasio pa 1kg","qty":1,"unit":"u","comment":""},{"name":"Nitrato de bario 500g","qty":1,"unit":"u","comment":""},{"name":"Nitrato de lantano 100g","qty":1,"unit":"u","comment":""},{"name":"Nitrato de niquel hexahidratado 250g","qty":1,"unit":"u","comment":""},{"name":"Nitrato de plata 100g","qty":3,"unit":"u","comment":""},{"name":"Nitrito de sodio 500g","qty":4,"unit":"u","comment":""},{"name":"Silica gel c/indicador 1 kg","qty":7,"unit":"u","comment":""},{"name":"Silica gel s/indicador 1 kg","qty":1,"unit":"u","comment":""},{"name":"Sulfato de cobre (II) × 5H2O 1 kg","qty":1,"unit":"u","comment":""},{"name":"Sulfato de magnesio × 7H2O 1 kg","qty":1,"unit":"u","comment":""},{"name":"Sulfato de magnesio anhídro","qty":3,"unit":"u","comment":""},{"name":"Sulfato de magnesio heptahidratado 500 g","qty":1,"unit":"u","comment":""},{"name":"Tartrato de potasio","qty":5,"unit":"u","comment":""},{"name":"Tiocianato de potasio 1 kg","qty":2,"unit":"u","comment":""},{"name":"Tiocianato de potasio 250 g","qty":4,"unit":"u","comment":""},{"name":"Tiocianato de potasio 500 g","qty":2,"unit":"u","comment":""},{"name":"Tiosulfato de sodio × 5H2O 1 kg","qty":3,"unit":"u","comment":""},{"name":"Tiosulfato de sodio Tec 1 kg","qty":1,"unit":"u","comment":""},{"name":"Titriplex","qty":3,"unit":"u","comment":""}],"Insumos Bodega":[{"name":"Algodón","qty":13,"unit":"Bolsa","comment":""},{"name":"Antiparras","qty":3,"unit":"Unidades","comment":""},{"name":"Bisturí JSHD (caja 100 u)","qty":100,"unit":"Caja","comment":""},{"name":"Bisturí EDLAB (caja 100 u)","qty":40,"unit":"Caja","comment":""},{"name":"Bolsa ziploc 24x35","qty":1200,"unit":"Unidades","comment":""},{"name":"Bolsa ziploc 35x45","qty":900,"unit":"Unidades","comment":""},{"name":"Botellas PP 125 mL","qty":24,"unit":"u","comment":""},{"name":"Caja papel fotográfico","qty":4,"unit":"u","comment":""},{"name":"Cofias (lote 1)","qty":300,"unit":"u","comment":""},{"name":"Cofias (lote 2)","qty":700,"unit":"u","comment":""},{"name":"Cofias blancas","qty":3000,"unit":"u","comment":""},{"name":"Contenedor residuos amarillo","qty":6,"unit":"Unidades","comment":""},{"name":"Cubrecalzado (lote 1)","qty":200,"unit":"pares","comment":""},{"name":"Cubrecalzado (lote 2)","qty":200,"unit":"pares","comment":""},{"name":"Cubrezapatos celestes","qty":50,"unit":"pares","comment":""},{"name":"Dispensador de solvente (lote 1)","qty":7,"unit":"Unidades","comment":""},{"name":"Dispensador de solvente (lote 2)","qty":10,"unit":"Unidades","comment":""},{"name":"Guante calor Extreme Temp Mitt","qty":9,"unit":"Unidades","comment":""},{"name":"Filtro PU002A (paquete 2u)","qty":27,"unit":"Paquete","comment":""},{"name":"Filtro jeringa 0.22µm azul estéril CA","qty":3,"unit":"Caja 100u","comment":""},{"name":"Filtro jeringa 0.22µm 30mm CA","qty":7,"unit":"Caja 100u","comment":""},{"name":"Filtro jeringa 0.45µm 30mm CA","qty":5,"unit":"Caja 100u","comment":""},{"name":"Filtro multigas 3M 6006","qty":209,"unit":"Unidades","comment":""},{"name":"Filtro multigas 3M 60926","qty":12,"unit":"Unidades","comment":""},{"name":"Filtros jeringa 0.45µm PTFE blancas","qty":2,"unit":"Bolsa 100u","comment":""},{"name":"Filtros jeringa 0.45µm naranjo","qty":1,"unit":"Caja 100u","comment":""},{"name":"Filtros jeringa 0.45µm rojo PTFE","qty":3,"unit":"Caja 100u","comment":""},{"name":"Frascos de orina (varios)","qty":750,"unit":"Unidades","comment":""},{"name":"Frascos de orina 100 mL","qty":689,"unit":"Unidades","comment":""},{"name":"Frascos de orina 50 mL","qty":106,"unit":"Unidades","comment":""},{"name":"Frascos de orina 60 mL","qty":140,"unit":"Unidades","comment":""},{"name":"Full face","qty":8,"unit":"Unidades","comment":""},{"name":"Gotarios completos","qty":3,"unit":"Caja 25u","comment":""},{"name":"Gradilla tubos eppendorf","qty":12,"unit":"Unidades","comment":""},{"name":"Guantes nitrilo L (100u)","qty":31,"unit":"Caja 100u","comment":""},{"name":"Guantes nitrilo M (100u)","qty":10,"unit":"Caja 100u","comment":""},{"name":"Guantes nitrilo S (lote 1)","qty":21,"unit":"Caja 100u","comment":""},{"name":"Guantes nitrilo S (lote 2)","qty":20,"unit":"Caja 100u","comment":""},{"name":"Guantes nitrilo XL (lote 1)","qty":10,"unit":"Caja 100u","comment":""},{"name":"Guantes nitrilo XL (lote 2)","qty":40,"unit":"Caja 100u","comment":""},{"name":"Half face","qty":4,"unit":"Unidades","comment":""},{"name":"Jeringa cromatografía","qty":22,"unit":"Unidades","comment":""},{"name":"Jeringas 1 mL (lote 1)","qty":7,"unit":"Caja 100u","comment":""},{"name":"Jeringas 1 mL (lote 2)","qty":13,"unit":"Caja 100u","comment":""},{"name":"Jeringas 5 mL (lote 1)","qty":36,"unit":"Caja 100u","comment":""},{"name":"Jeringas 5 mL (lote 2)","qty":33,"unit":"Caja 100u","comment":""},{"name":"Lentes de seguridad","qty":6,"unit":"Unidades","comment":""},{"name":"Maletas negras","qty":3,"unit":"Unidades","comment":""},{"name":"Manguillas polietileno (lote 1)","qty":5100,"unit":"u","comment":""},{"name":"Manguillas polietileno (lote 2)","qty":2400,"unit":"u","comment":""},{"name":"Microtubos MCT-175-C 1.7mL","qty":14,"unit":"Caja 500u","comment":""},{"name":"MilliQ Express 20 Filter","qty":2,"unit":"Unidades","comment":""},{"name":"MilliQ Pro Gard Pack","qty":1,"unit":"Unidades","comment":""},{"name":"MilliQ Synergy Pak","qty":1,"unit":"Unidades","comment":""},{"name":"MilliQ Vent Filter MPK01","qty":1,"unit":"Unidades","comment":""},{"name":"Mortero de agata","qty":1,"unit":"Unidades","comment":""},{"name":"Multi-timers","qty":6,"unit":"Unidades","comment":""},{"name":"Papel filtro N°2","qty":1,"unit":"Caja","comment":""},{"name":"Pesa sal","qty":2,"unit":"Caja 1000u","comment":""},{"name":"Pieza facial media cara","qty":2,"unit":"u","comment":""},{"name":"Pieza facial completa","qty":14,"unit":"u","comment":""},{"name":"Pinzas de madera","qty":20,"unit":"Unidades","comment":""},{"name":"Pipetas de vidrio 5 mL","qty":55,"unit":"Unidades","comment":""},{"name":"Pipetas de vidrio 1 mL","qty":25,"unit":"Unidades","comment":""},{"name":"Pipetas de vidrio 2 mL","qty":57,"unit":"Unidades","comment":""},{"name":"Pipetas pasteur vidrio (caja 250u)","qty":17,"unit":"Caja 250u","comment":""},{"name":"Pipetas pasteur plásticas (lote 1)","qty":4500,"unit":"u","comment":""},{"name":"Pipetas pasteur plásticas (lote 2)","qty":1500,"unit":"u","comment":""},{"name":"Pisceta plástica","qty":28,"unit":"Unidades","comment":""},{"name":"Propipetas silicona roja 15 mL","qty":6,"unit":"Unidades","comment":""},{"name":"Puntas amarillas 200µL","qty":20,"unit":"Bolsa 1000u","comment":""},{"name":"Puntas azules 1000uL","qty":4,"unit":"Bolsa 1000u","comment":""},{"name":"Puntas azules 20-1000uL","qty":19,"unit":"Bolsa 1000u","comment":""},{"name":"Puntas blancas con filtro","qty":19,"unit":"Bolsa 1000u","comment":""},{"name":"Puntas blancas 1000µL con filtro","qty":9,"unit":"Bolsa 1000u","comment":""},{"name":"Puntas blancas 200µL con filtro","qty":11,"unit":"Bolsa 1000u","comment":""},{"name":"Puntas blancas 1-200µL","qty":5,"unit":"Bolsa 1000u","comment":""},{"name":"Puntas de 5 mL","qty":15,"unit":"Bolsa 1000u","comment":""},{"name":"Respirador P95 8577 3M","qty":160,"unit":"Unidades","comment":""},{"name":"Rollo de Parafilm","qty":15,"unit":"Unidades","comment":""},{"name":"Rollo de sabanillas","qty":48,"unit":"Pack 2u","comment":""},{"name":"Rollo film embalaje","qty":3,"unit":"Unidades","comment":""},{"name":"Rollo plástico","qty":30,"unit":"Unidades","comment":""},{"name":"Rollos papel fotográfico","qty":7,"unit":"Unidades","comment":""},{"name":"Rollos papel Kraft","qty":2,"unit":"Unidades","comment":""},{"name":"Scotch pericia","qty":2,"unit":"Caja 24u","comment":""},{"name":"Silicona roja","qty":8,"unit":"Unidades","comment":""},{"name":"Soporte carrusel micropipetas","qty":2,"unit":"Unidades","comment":""},{"name":"Tapas color verde tubos PP","qty":7000,"unit":"u","comment":""},{"name":"Tapas color amarillo","qty":2,"unit":"Bolsa 1000u","comment":""},{"name":"Tapas color blanco","qty":14,"unit":"Bolsa 500u","comment":""},{"name":"Tapas color rojo","qty":3,"unit":"Bolsa 1000u","comment":""},{"name":"Tapas de tarros","qty":354,"unit":"Unidad","comment":""},{"name":"Tapas tubos Khan 5 mL","qty":8,"unit":"Bolsa 1000u","comment":""},{"name":"Tarros","qty":262,"unit":"Unidades","comment":""},{"name":"Test cianuro","qty":2,"unit":"Unidades","comment":""},{"name":"Thin Layer (Placas cromatográficas)","qty":1,"unit":"Caja","comment":""},{"name":"Tubos de vidrio 5 mL","qty":34,"unit":"Caja 100u","comment":""},{"name":"Tubos Falcon 15 mL","qty":15,"unit":"Bolsa 100u","comment":""},{"name":"Tubos Falcon 50 mL (lote 1)","qty":14,"unit":"Bolsa 25u","comment":""},{"name":"Tubos Falcon 50 mL (lote 2)","qty":720,"unit":"Unidades","comment":""},{"name":"Tubos Khan plástico 10 mL","qty":8,"unit":"Bolsa 500u","comment":""},{"name":"Tubos Khan redondos 10 mL","qty":10,"unit":"Bolsa 500u","comment":""},{"name":"Tubos poliestireno 5 mL c/tapa","qty":9,"unit":"Caja 1000u","comment":""},{"name":"Tubos polipropileno 10 mL","qty":12000,"unit":"u","comment":""},{"name":"Tyvek L","qty":50,"unit":"Unidades","comment":""},{"name":"Tyvek M","qty":75,"unit":"Unidades","comment":""},{"name":"Tyvek S","qty":25,"unit":"Unidades","comment":""},{"name":"Tyvek XL","qty":100,"unit":"Unidades","comment":""},{"name":"Viales vidrio crimp 2 mL","qty":30,"unit":"Caja 100u","comment":""},{"name":"Viales vidrio crimp graduados 2 mL","qty":8,"unit":"Caja 100u","comment":""},{"name":"Viales vidrio tapa rosca 20 mL","qty":3,"unit":"Caja 100u","comment":""}],"Vidrio Bodega":[{"name":"Botella ámbar borosilicato Isolab 1000 mL","qty":15,"unit":"u","comment":""},{"name":"Botella ámbar borosilicato Isolab 500 mL","qty":15,"unit":"u","comment":""},{"name":"Botella ámbar borosilicato Isolab 100 mL","qty":4,"unit":"u","comment":""},{"name":"Matraz aforado Glassco 100 mL","qty":1,"unit":"u","comment":""},{"name":"Matraz aforado Glassco 250 mL","qty":5,"unit":"u","comment":""},{"name":"Matraz aforado Isolab 50 mL","qty":5,"unit":"u","comment":""},{"name":"Matraz aforado Isolab 500 mL","qty":5,"unit":"u","comment":""},{"name":"Matraz aforado Isolab 100 mL","qty":3,"unit":"u","comment":""},{"name":"Matraz aforado Isolab 250 mL","qty":4,"unit":"u","comment":""},{"name":"Matraz aforado Bomex 50 mL","qty":10,"unit":"u","comment":""},{"name":"Matraz aforado Bomex 250 mL","qty":16,"unit":"u","comment":""},{"name":"Matraz aforado Bomex 500 mL","qty":6,"unit":"u","comment":""},{"name":"Matraz aforado Bomex 100 mL","qty":10,"unit":"u","comment":""},{"name":"Matraz aforado Bomex 1000 mL","qty":1,"unit":"u","comment":""},{"name":"Matraz aforado Pirex 500 mL","qty":6,"unit":"u","comment":""},{"name":"Matraz aforado Lemax 100 mL","qty":4,"unit":"u","comment":""},{"name":"Matraz aforado Brand 250 mL","qty":4,"unit":"u","comment":""},{"name":"Matraz aforado Brand 100 mL","qty":2,"unit":"u","comment":""},{"name":"Matraz aforado Normax 500 mL","qty":10,"unit":"u","comment":""},{"name":"Matraz aforado MC 250 mL","qty":3,"unit":"u","comment":""},{"name":"Probeta Brand 100 mL","qty":1,"unit":"u","comment":""},{"name":"Probeta Hirschmann 50 mL","qty":1,"unit":"u","comment":""},{"name":"Vaso pp Laborglasser 250 mL","qty":20,"unit":"u","comment":""},{"name":"Vaso pp Schott 1000 mL","qty":5,"unit":"u","comment":""},{"name":"Matraz Erlenmeyer Schott 250 mL","qty":7,"unit":"u","comment":""},{"name":"Botella ámbar borosilicato Schott 500 mL","qty":5,"unit":"u","comment":""},{"name":"Botella ámbar borosilicato Schott 1000 mL","qty":5,"unit":"u","comment":""},{"name":"Botella transparente Schott 500 mL","qty":6,"unit":"u","comment":""},{"name":"Botella transparente Schott 1000 mL","qty":6,"unit":"u","comment":""},{"name":"Vidrio reloj Labglasser","qty":18,"unit":"u","comment":""},{"name":"Bureta 10 mL","qty":50,"unit":"u","comment":""},{"name":"Bureta 100 mL","qty":7,"unit":"u","comment":""},{"name":"Vaso pp 1000 mL","qty":5,"unit":"u","comment":""},{"name":"Matraz aforado 50 mL","qty":12,"unit":"u","comment":""},{"name":"Matraz aforado 250 mL","qty":6,"unit":"u","comment":""},{"name":"Matraz aforado 500 mL","qty":4,"unit":"u","comment":""},{"name":"Bulbo de goma gotario pasteur","qty":35,"unit":"u","comment":""},{"name":"Placa calefactora","qty":1,"unit":"u","comment":""},{"name":"Mechero Bushner","qty":1,"unit":"u","comment":""},{"name":"Vaso precipitado 100 mL","qty":8,"unit":"u","comment":""},{"name":"Vaso precipitado 600 mL","qty":9,"unit":"u","comment":""},{"name":"Vaso precipitado 1500 mL","qty":4,"unit":"u","comment":""}],"Reactivos Bodega":[{"name":"Etanol 95% 1 L","qty":29,"unit":"Unidad","comment":"9D"},{"name":"Acetona 1 L","qty":10,"unit":"Unidad","comment":"9D"},{"name":"Metanol 1L","qty":2,"unit":"unidad","comment":"9D"},{"name":"Ácido Nítrico 2.5 L","qty":1,"unit":"Unidad","comment":"9E"},{"name":"Ácido Sulfúrico 2.5 L","qty":5,"unit":"Unidad","comment":"9E"},{"name":"Ácido Nítrico 65% 2.5 L","qty":6,"unit":"Unidad","comment":"9E"},{"name":"Hidróxido de Potasio 2.5 L","qty":1,"unit":"Unidad","comment":"9E"},{"name":"Ácido Acético 2.5 L","qty":1,"unit":"Unidad","comment":"9E"},{"name":"Ácido Clorhídrico 1 L","qty":1,"unit":"Unidad","comment":"9E"},{"name":"Ácido Acético 1 L","qty":1,"unit":"Unidad","comment":"9E"},{"name":"Metanol grado HPLC 4 L","qty":11,"unit":"Unidad","comment":"9E"},{"name":"Acetona 4 L","qty":1,"unit":"Unidad","comment":"9E"},{"name":"Etanol grado HPLC 2.5 L","qty":2,"unit":"Unidad","comment":"9E"},{"name":"Metanol grado LC-MS 2.5 L","qty":1,"unit":"Unidad","comment":"9E"},{"name":"Acetona grado 1 L","qty":10,"unit":"Unidad","comment":"9E"}]};
+
+const STORAGE_KEY='inventario_qf_2026_v2';
+let data={},activeTab=0,searchQuery='',activeFilter='all',saveTimeout=null;
+let savedSnapshot=''; // last committed state
+let pendingChanges=0;
+
+function loadData(){try{const s=localStorage.getItem(STORAGE_KEY);if(s){data=JSON.parse(s);}else{data=JSON.parse(JSON.stringify(INITIAL_DATA));}savedSnapshot=JSON.stringify(data);}catch(e){data=JSON.parse(JSON.stringify(INITIAL_DATA));savedSnapshot=JSON.stringify(data);}}
+
+function markDirty(){
+  // Count changed items vs snapshot
+  try{
+    const snap=JSON.parse(savedSnapshot);
+    let changes=0;
+    Object.keys(data).forEach(s=>{
+      const curr=data[s]||[],prev=snap[s]||[];
+      if(curr.length!==prev.length){changes+=Math.abs(curr.length-prev.length);return;}
+      curr.forEach((it,i)=>{
+        const p=prev[i];
+        if(!p||it.qty!==p.qty||it.name!==p.name||it.unit!==p.unit||it.comment!==p.comment)changes++;
+      });
+    });
+    pendingChanges=changes;
+  }catch(e){pendingChanges=1;}
+  updateSaveBar();
+}
+
+function updateSaveBar(){
+  const bar=document.getElementById('saveBar');
+  const dot=document.getElementById('saveDot');
+  const txt=document.getElementById('saveText');
+  const cnt=document.getElementById('pendingCount');
+  if(pendingChanges>0){
+    bar.classList.add('visible');
+    cnt.textContent=`${pendingChanges} cambio${pendingChanges!==1?'s':''} pendiente${pendingChanges!==1?'s':''}`;
+    dot.classList.add('saving');
+    txt.textContent='Sin guardar';
+    dot.style.background='var(--yellow)';
+  } else {
+    bar.classList.remove('visible');
+    dot.classList.remove('saving');
+    dot.style.background='var(--success)';
+    txt.textContent='Guardado ✓';
+  }
+}
+
+function saveData(){
+  // Just updates in-memory dirty state, does NOT persist yet
+  markDirty();
+}
+
+function commitSave(){
+  // This is the real save - persists to localStorage
+  const btn=document.getElementById('btnSaveMain');
+  btn.classList.add('saving-anim');
+  btn.textContent='💾 Guardando...';
+  setTimeout(()=>{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    savedSnapshot=JSON.stringify(data);
+    pendingChanges=0;
+    updateSaveBar();
+    btn.innerHTML='<span>💾</span> GUARDAR CAMBIOS';
+    btn.classList.remove('saving-anim');
+    showSavedFlash();
+    toast('¡Cambios guardados exitosamente!','success');
+  },400);
+}
+
+function showSavedFlash(){
+  const f=document.getElementById('savedFlash');
+  const ts=document.getElementById('savedTimestamp');
+  const now=new Date();
+  ts.textContent=`Guardado el ${now.toLocaleDateString('es-CL')} a las ${now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}`;
+  f.classList.add('show');f.classList.remove('hide');
+  setTimeout(()=>{f.classList.add('hide');setTimeout(()=>{f.classList.remove('show','hide');},350);},1800);
+}
+
+function discardChanges(){
+  // Revert to last saved snapshot
+  data=JSON.parse(savedSnapshot);
+  pendingChanges=0;
+  updateSaveBar();
+  renderTabs();renderContent();
+  toast('Cambios descartados','danger');
+}
+function getSheets(){return Object.keys(data);}
+function parseQty(v){if(v===null||v===undefined||v===''||v==='-')return 0;const n=parseFloat(String(v).replace(/[^\d.]/g,''));return isNaN(n)?0:n;}
+
+function renderTabs(){
+  const c=document.getElementById('tabs');
+  c.innerHTML=getSheets().map((s,i)=>`<button class="tab ${i===activeTab?'active':''}" onclick="switchTab(${i})">${s}</button>`).join('');
+}
+function switchTab(i){activeTab=i;document.getElementById('searchInput').value='';searchQuery='';renderTabs();renderContent();}
+
+function renderStats(){
+  const sheets=getSheets(),sheet=sheets[activeTab],items=data[sheet]||[];
+  let tot=0,z=0,low=0;
+  sheets.forEach(s=>(data[s]||[]).forEach(it=>{tot++;const q=parseQty(it.qty);if(q<=0)z++;else if(q<=3)low++;}));
+  document.getElementById('statsBar').innerHTML=`
+    <div class="stat-card"><div class="stat-value">${items.length}</div><div class="stat-label">Ítems sala</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:#4ade80">${items.filter(i=>parseQty(i.qty)>3).length}</div><div class="stat-label">Con stock</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--yellow)">${items.filter(i=>{const q=parseQty(i.qty);return q>0&&q<=3;}).length}</div><div class="stat-label">Stock bajo</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:#f87171">${items.filter(i=>parseQty(i.qty)<=0).length}</div><div class="stat-label">Sin stock</div></div>
+    <div class="stat-card"><div class="stat-value">${tot}</div><div class="stat-label">Total global</div></div>`;
+}
+
+function filteredItems(sheet){
+  let items=data[sheet]||[];
+  if(searchQuery){const q=searchQuery.toLowerCase();items=items.filter(it=>it.name.toLowerCase().includes(q));}
+  if(activeFilter==='zero')items=items.filter(it=>parseQty(it.qty)<=0);
+  else if(activeFilter==='low')items=items.filter(it=>{const q=parseQty(it.qty);return q>0&&q<=3;});
+  else if(activeFilter==='ok')items=items.filter(it=>parseQty(it.qty)>3);
+  return items;
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function renderPanel(sheet,items,si){
+  return`<div class="panel">
+    <div class="panel-header">
+      <div><div class="panel-title">${esc(sheet)}</div><div class="panel-subtitle">${items.length} producto${items.length!==1?'s':''}</div></div>
+      <button class="btn btn-outline btn-sm" onclick="toggleAddForm(${si})">+ Agregar</button>
+    </div>
+    <div class="add-form hidden" id="af_${si}">
+      <div class="form-group"><label>Nombre</label><input type="text" class="form-input fi-name" id="fn_${si}" placeholder="Nombre del producto"></div>
+      <div class="form-group"><label>Cantidad</label><input type="number" class="form-input fi-qty" id="fq_${si}" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Unidad</label><input type="text" class="form-input fi-unit" id="fu_${si}" placeholder="u, caja..."></div>
+      <div class="form-group"><label>Comentario</label><input type="text" class="form-input fi-comment" id="fc_${si}" placeholder="Opcional"></div>
+      <div class="form-group" style="justify-content:flex-end"><label>&nbsp;</label><button class="btn btn-yellow btn-sm" onclick="addItem('${esc(sheet)}',${si})">Guardar</button></div>
+      <div class="form-group" style="justify-content:flex-end"><label>&nbsp;</label><button class="btn btn-outline btn-sm" onclick="toggleAddForm(${si})">Cancelar</button></div>
+    </div>
+    <div class="table-wrap">${items.length===0?'<div class="empty-state"><div class="icon">📦</div><p>No hay productos con este filtro.</p></div>':
+    `<table><thead><tr><th style="width:38%">Producto</th><th>Unidad</th><th>Cantidad</th><th>Nota</th><th></th></tr></thead><tbody>
+    ${items.map(it=>{const ri=(data[sheet]||[]).indexOf(it),q=parseQty(it.qty);return`<tr class="${q<=0?'zero-qty':''}">
+      <td class="item-name">${esc(it.name)}</td>
+      <td class="item-unit">${esc(it.unit||'')}</td>
+      <td><div class="qty-control">
+        <button class="qty-btn minus" onclick="chgQty('${esc(sheet)}',${ri},-1)">−</button>
+        <input class="qty-display" type="number" value="${q}" min="0" onblur="setQty('${esc(sheet)}',${ri},this.value)" onkeydown="if(event.key==='Enter')this.blur()" onclick="this.select()">
+        <button class="qty-btn plus" onclick="chgQty('${esc(sheet)}',${ri},1)">+</button>
+      </div></td>
+      <td class="item-comment">${esc(it.comment||'')}</td>
+      <td><button class="del-btn" onclick="delItem('${esc(sheet)}',${ri})" title="Eliminar">🗑</button></td>
+    </tr>`;}).join('')}
+    </tbody></table>`}</div></div>`;
+}
+
+function renderContent(){
+  renderStats();
+  const sheets=getSheets();
+  if(searchQuery){
+    let html='';
+    sheets.forEach((s,i)=>{const it=filteredItems(s);if(it.length)html+=renderPanel(s,it,i);});
+    document.getElementById('tableContainer').innerHTML=html||'<div class="empty-state"><div class="icon">🔍</div><p>Sin resultados.</p></div>';
+    return;
+  }
+  const s=sheets[activeTab];
+  document.getElementById('tableContainer').innerHTML=renderPanel(s,filteredItems(s),activeTab);
+}
+
+function toggleAddForm(si){const f=document.getElementById(`af_${si}`);f.classList.toggle('hidden');}
+
+function chgQty(sheet,idx,d){const it=data[sheet][idx];let q=parseQty(it.qty)+d;if(q<0)q=0;it.qty=q;saveData();renderContent();toast(`${it.name}: ${q}`,q<=0?'danger':'success');}
+function setQty(sheet,idx,val){let q=parseFloat(val);if(isNaN(q)||q<0)q=0;data[sheet][idx].qty=q;saveData();renderContent();}
+function addItem(sheet,si){
+  const name=document.getElementById(`fn_${si}`).value.trim();
+  if(!name){toast('Ingresa un nombre','danger');return;}
+  const qty=parseFloat(document.getElementById(`fq_${si}`).value)||0;
+  const unit=document.getElementById(`fu_${si}`).value.trim();
+  const comment=document.getElementById(`fc_${si}`).value.trim();
+  data[sheet].push({name,qty,unit,comment});
+  saveData();renderTabs();renderContent();toast(`"${name}" agregado`,'success');
+}
+function delItem(sheet,idx){const n=data[sheet][idx].name;data[sheet].splice(idx,1);saveData();renderContent();toast(`"${n}" eliminado`,'danger');}
+function handleSearch(){searchQuery=document.getElementById('searchInput').value.trim();renderContent();}
+function setFilter(f,btn){activeFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderContent();}
+
+function toast(msg,type=''){
+  const c=document.getElementById('toastContainer'),t=document.createElement('div');
+  t.className=`toast ${type}`;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),2700);
+}
+
+function exportExcel(){
+  const wb=XLSX.utils.book_new();
+  Object.keys(data).forEach(sheet=>{
+    const rows=[['Sala','Producto','Cantidad','Unidad','Comentario']];
+    (data[sheet]||[]).forEach(it=>rows.push([sheet,it.name,parseQty(it.qty),it.unit||'',it.comment||'']));
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:22},{wch:45},{wch:12},{wch:18},{wch:28}];
+    XLSX.utils.book_append_sheet(wb,ws,sheet.substring(0,31));
+  });
+  // Summary sheet
+  const sumRows=[['Sala','Total ítems','Con stock','Sin stock','Stock bajo']];
+  Object.keys(data).forEach(s=>{
+    const items=data[s]||[];
+    sumRows.push([s,items.length,items.filter(i=>parseQty(i.qty)>3).length,items.filter(i=>parseQty(i.qty)<=0).length,items.filter(i=>{const q=parseQty(i.qty);return q>0&&q<=3;}).length]);
+  });
+  const wsSummary=XLSX.utils.aoa_to_sheet(sumRows);
+  wsSummary['!cols']=[{wch:25},{wch:14},{wch:14},{wch:14},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,wsSummary,'RESUMEN');
+  XLSX.writeFile(wb,`Inventario_QF_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('Excel exportado ✓','success');
+}
+
+function confirmReset(){document.getElementById('modalReset').classList.remove('hidden');}
+function doReset(){
+  data=JSON.parse(JSON.stringify(INITIAL_DATA));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  savedSnapshot=JSON.stringify(data);
+  pendingChanges=0;
+  updateSaveBar();
+  document.getElementById('modalReset').classList.add('hidden');
+  activeTab=0;renderTabs();renderContent();toast('Inventario restaurado','success');
+}
+
+loadData();renderTabs();renderContent();updateSaveBar();
+</script>
+</body>
+</html>
